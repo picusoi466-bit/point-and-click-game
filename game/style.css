@@ -1,0 +1,138 @@
+/* Luma and the Last Light — layout and HUD styling.
+   The stage is a fixed 1280x800 painting; it scales to fit the window. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #0b0e1a;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f3e9d2;
+}
+
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+#stage {
+  position: relative; width: 1280px; height: 800px; flex: none;
+  transform-origin: center center;
+  overflow: hidden;
+  background: #141a2e;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.8);
+  user-select: none;
+}
+
+#scene { position: absolute; inset: 0; width: 1280px; height: 800px; display: block; }
+
+/* ---- hotspots: invisible buttons over the painting; the canvas draws their glow ---- */
+#hotspots { position: absolute; inset: 0; }
+.hotspot {
+  position: absolute; padding: 0; border: 0; background: transparent;
+  cursor: pointer; border-radius: 50%;
+}
+.hotspot:focus-visible { outline: 2px dashed #ffd97a; outline-offset: 4px; }
+
+/* ---- floating verb label that follows the mouse ---- */
+#cursorLabel {
+  position: absolute; z-index: 30; pointer-events: none;
+  background: rgba(12, 10, 24, 0.92); color: #ffe9a8;
+  border: 1px solid #c9a24d; border-radius: 6px;
+  padding: 4px 10px; font-size: 15px; font-style: italic;
+  transform: translate(18px, 14px); white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- top bar ---- */
+#titleBar {
+  position: absolute; top: 0; left: 0; right: 0; height: 46px; z-index: 20;
+  display: flex; align-items: center; gap: 14px; padding: 0 16px;
+  background: linear-gradient(rgba(8, 8, 20, 0.85), rgba(8, 8, 20, 0));
+  font-size: 16px;
+}
+#gameTitle { font-weight: bold; letter-spacing: 0.5px; color: #ffe9a8; text-shadow: 0 1px 4px #000; }
+#sceneName { font-style: italic; color: #cfc4a4; text-shadow: 0 1px 4px #000; }
+#titleBar .spacer { flex: 1; }
+#titleBar button {
+  background: rgba(20, 18, 40, 0.8); color: #ffe9a8; border: 1px solid #8a7440;
+  border-radius: 6px; width: 34px; height: 30px; font-size: 16px; cursor: pointer;
+}
+#titleBar button:hover { background: rgba(60, 50, 20, 0.9); }
+#soundBtn.muted { opacity: 0.45; text-decoration: line-through; }
+
+/* ---- dialogue bar ---- */
+#dialogue {
+  position: absolute; left: 40px; right: 40px; bottom: 112px; z-index: 25;
+  min-height: 96px; padding: 14px 20px 12px;
+  background: linear-gradient(rgba(16, 12, 30, 0.94), rgba(16, 12, 30, 0.88));
+  border: 1px solid #c9a24d; border-radius: 10px;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+#speaker {
+  font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+  color: #ffd97a; margin-bottom: 4px;
+}
+#dialogueText { font-size: 20px; line-height: 1.45; color: #f7efdb; }
+#dialogueHint {
+  position: absolute; right: 16px; bottom: 8px;
+  font-size: 13px; font-style: italic; color: #b9a86f;
+}
+#choices { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#choices button {
+  text-align: left; background: rgba(70, 55, 20, 0.55); color: #ffe9a8;
+  border: 1px solid #8a7440; border-radius: 6px; padding: 7px 12px;
+  font-family: inherit; font-size: 17px; cursor: pointer;
+}
+#choices button:hover { background: rgba(120, 92, 30, 0.7); }
+
+/* ---- inventory strip ---- */
+#inventoryBar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 100px; z-index: 20;
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 20px 0;
+  background: linear-gradient(rgba(10, 8, 22, 0), rgba(10, 8, 22, 0.95) 30%);
+}
+#inventoryLabel {
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #b9a86f;
+}
+#slots { display: flex; gap: 10px; }
+.slot {
+  width: 64px; height: 64px; border-radius: 10px; padding: 0;
+  background: rgba(24, 20, 44, 0.85); border: 2px solid #6b5a33;
+  cursor: pointer; position: relative;
+}
+.slot canvas { display: block; width: 60px; height: 60px; }
+.slot:hover { border-color: #ffd97a; }
+.slot.selected { border-color: #ffd97a; box-shadow: 0 0 14px rgba(255, 217, 122, 0.75); background: rgba(70, 55, 20, 0.85); }
+.slot .slotName {
+  position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%);
+  font-size: 11px; color: #d8c795; white-space: nowrap; pointer-events: none;
+}
+#selectedHint { margin-left: 8px; font-size: 15px; font-style: italic; color: #cfc4a4; }
+
+/* ---- title and win overlays ---- */
+#titleScreen, #winScreen {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 180px;
+  background: radial-gradient(ellipse at 50% 38%, rgba(20, 26, 58, 0.62), rgba(6, 6, 16, 0.92));
+}
+#titleScreen h1, #winScreen h1 {
+  font-size: 52px; margin: 0 0 14px; color: #ffe9a8;
+  text-shadow: 0 0 24px rgba(255, 200, 90, 0.45), 0 2px 6px #000;
+  letter-spacing: 1px;
+}
+#titleScreen .premise, #winText {
+  font-size: 21px; line-height: 1.55; color: #f3e9d2; margin: 0 0 18px;
+}
+#titleScreen .howto { font-size: 16px; font-style: italic; color: #b9a86f; margin: 0 0 26px; }
+#titleScreen .credit { font-size: 13px; color: #8a7f63; margin: 26px 0 0; }
+#winStats { font-size: 17px; color: #ffd97a; margin: 0 0 24px; }
+#beginBtn, #againBtn {
+  font-family: inherit; font-size: 22px; padding: 12px 30px; cursor: pointer;
+  color: #1c1505; background: linear-gradient(#ffe9a8, #e8b64c);
+  border: 1px solid #fff2c4; border-radius: 10px;
+  box-shadow: 0 4px 24px rgba(255, 200, 90, 0.4);
+}
+#beginBtn:hover, #againBtn:hover { filter: brightness(1.08); }
+
+/* Read aloud, never shown: the status line screen readers announce. */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
